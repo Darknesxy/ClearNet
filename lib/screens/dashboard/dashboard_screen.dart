@@ -112,8 +112,8 @@ class DashboardScreen extends StatelessWidget {
               child: _InfoCard(
                 icon: Icons.analytics_outlined,
                 title: 'DNS Queries',
-                value: '0',
-                subtitle: 'Engine pending (Phase 2)',
+                value: '${appState.dnsQueries}',
+                subtitle: '${appState.blockedQueries} blocked locally',
               ),
             ),
             const SizedBox(width: 12),

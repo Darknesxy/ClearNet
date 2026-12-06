@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:adshield/state/app_state.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   group('AppState', () {
     test('initial state is disconnected and dark mode', () {
       final state = AppState();
@@ -11,13 +13,13 @@ void main() {
       expect(state.themeMode, ThemeMode.dark);
     });
 
-    test('toggleProtection switches between disconnected and connected', () {
+    test('toggleProtection switches between disconnected and connected', () async {
       final state = AppState();
-      state.toggleProtection();
+      await state.toggleProtection();
       expect(state.protectionStatus, ProtectionStatus.connected);
       expect(state.isProtected, isTrue);
 
-      state.toggleProtection();
+      await state.toggleProtection();
       expect(state.protectionStatus, ProtectionStatus.disconnected);
       expect(state.isProtected, isFalse);
     });

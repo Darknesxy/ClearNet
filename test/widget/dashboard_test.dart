@@ -11,6 +11,7 @@ void main() {
     expect(find.text('Free Plan'), findsOneWidget);
 
     await tester.tap(find.text('Start Protection'));
+    await tester.pump();
     await tester.pumpAndSettle();
 
     expect(find.text('Protection Active'), findsOneWidget);

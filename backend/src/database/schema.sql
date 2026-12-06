@@ -53,7 +53,9 @@ CREATE TABLE IF NOT EXISTS subscriptions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   plan_id TEXT NOT NULL REFERENCES plans(id),
-  purchase_token_hash TEXT,
+  purchase_token_hash TEXT UNIQUE,
+  purchase_token_encrypted TEXT,
+  linked_token_hash TEXT,
   product_id TEXT,
   status TEXT NOT NULL CHECK (
     status IN ('pending', 'active', 'grace_period', 'on_hold', 'paused', 'expired', 'cancelled', 'revoked')
@@ -61,7 +63,13 @@ CREATE TABLE IF NOT EXISTS subscriptions (
   starts_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   expires_at TIMESTAMPTZ,
   auto_renewing BOOLEAN NOT NULL DEFAULT FALSE,
+  acknowledged_at TIMESTAMPTZ,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS processed_rtdn_messages (
+  message_id TEXT PRIMARY KEY,
+  received_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS usage_records (

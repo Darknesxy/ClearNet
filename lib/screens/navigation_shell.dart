@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../state/app_state.dart';
 import 'dashboard/dashboard_screen.dart';
 import 'placeholder_screen.dart';
+import 'subscription/subscription_screen.dart';
 
 class NavigationShell extends StatelessWidget {
   final AppState appState;
@@ -95,11 +96,7 @@ class NavigationShell extends StatelessWidget {
           icon: Icons.bar_chart_outlined,
         );
       case 5:
-        return const PlaceholderScreen(
-          title: 'Subscription Plans',
-          description: 'Compare Free, Monthly Premium, and Yearly Premium plans (Phase 5).',
-          icon: Icons.workspace_premium_outlined,
-        );
+        return const SubscriptionScreen();
       case 6:
         return const PlaceholderScreen(
           title: 'Account',

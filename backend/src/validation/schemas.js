@@ -64,6 +64,11 @@ const settingsSchema = z.object({
   autoStart: z.boolean().optional()
 });
 
+const verifyPurchaseSchema = z.object({
+  productId: z.string().min(1).max(128),
+  purchaseToken: z.string().min(10).max(1024)
+});
+
 module.exports = {
   normalizeDomain,
   registerSchema,
@@ -74,5 +79,6 @@ module.exports = {
   resetPasswordSchema,
   usageRecordSchema,
   customRuleSchema,
-  settingsSchema
+  settingsSchema,
+  verifyPurchaseSchema
 };

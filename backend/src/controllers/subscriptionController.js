@@ -1,5 +1,6 @@
 const { pool } = require('../database/pool');
 const { getUserEntitlement } = require('../subscriptions/entitlementService');
+const { verifyAndPersistPurchase } = require('../subscriptions/playBillingService');
 
 async function listPlans(_req, res, next) {
   try {
@@ -22,10 +23,18 @@ async function getStatus(req, res, next) {
   }
 }
 
-async function verifyPurchase(_req, res) {
-  return res.status(501).json({
-    error: 'Google Play Billing server-side verification is scheduled for Phase 4.'
-  });
+async function verifyPurchase(req, res, next) {
+  try {
+    const { productId, purchaseToken } = req.body;
+    const result = await verifyAndPersistPurchase({
+      userId: req.user.id,
+      productId,
+      purchaseToken
+    });
+    return res.json(result);
+  } catch (err) {
+    return next(err);
+  }
 }
 
 module.exports = { listPlans, getStatus, verifyPurchase };

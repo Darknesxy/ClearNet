@@ -11,10 +11,12 @@ const {
   resetPasswordSchema,
   usageRecordSchema,
   customRuleSchema,
-  settingsSchema
+  settingsSchema,
+  verifyPurchaseSchema
 } = require('../validation/schemas');
 const auth = require('../controllers/authController');
 const sub = require('../controllers/subscriptionController');
+const rtdn = require('../subscriptions/rtdnController');
 const usage = require('../controllers/usageController');
 const filter = require('../controllers/filterController');
 const settings = require('../controllers/settingsController');
@@ -43,7 +45,8 @@ router.delete('/auth/account', requireAuth, auth.deleteAccount);
 // Plans & Subscriptions
 router.get('/plans', sub.listPlans);
 router.get('/subscriptions/status', requireAuth, sub.getStatus);
-router.post('/subscriptions/verify', requireAuth, sub.verifyPurchase);
+router.post('/subscriptions/verify', requireAuth, validateBody(verifyPurchaseSchema), sub.verifyPurchase);
+router.post('/subscriptions/rtdn', rtdn.handleRtdn);
 
 // Usage Accounting
 router.get('/usage/today', requireAuth, usage.getToday);

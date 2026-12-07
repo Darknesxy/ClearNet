@@ -60,6 +60,7 @@ void main() {
     expect(find.text('Protection Off'), findsOneWidget);
     expect(find.text('Start Protection'), findsOneWidget);
     expect(find.text('Free Plan'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Unavailable'), 200);
     expect(find.text('Unavailable'), findsOneWidget);
 
     await tester.tap(find.text('Start Protection'));

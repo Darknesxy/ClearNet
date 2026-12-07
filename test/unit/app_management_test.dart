@@ -68,7 +68,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: AppManagementScreen(vpnService: _FakeAppVpnService(shouldThrow: true)),
+          body: AppManagementScreen(
+            key: const ValueKey('error'),
+            vpnService: _FakeAppVpnService(shouldThrow: true),
+          ),
         ),
       ),
     );

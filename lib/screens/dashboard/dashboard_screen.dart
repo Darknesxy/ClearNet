@@ -25,9 +25,32 @@ class DashboardScreen extends StatelessWidget {
             ? Colors.amber
             : colors.error;
 
+    final isLoading = appState.isAuthLoading ||
+        appState.isUsageLoading ||
+        appState.isFiltersLoading;
+    final errorMsg = appState.usageError ?? appState.filtersError;
+
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        if (isLoading) const LinearProgressIndicator(),
+        if (errorMsg != null) ...[
+          Card(
+            color: colors.errorContainer,
+            child: ListTile(
+              leading: Icon(Icons.error_outline, color: colors.onErrorContainer),
+              title: Text(errorMsg, style: TextStyle(color: colors.onErrorContainer)),
+              trailing: TextButton(
+                onPressed: () {
+                  appState.loadUsage();
+                  appState.loadFiltersAndRules();
+                },
+                child: const Text('Retry'),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
         // 1 & 2. Protection Status + ON/OFF Button
         Card(
           child: Padding(
@@ -150,9 +173,11 @@ class DashboardScreen extends StatelessWidget {
             Expanded(
               child: _InfoCard(
                 icon: Icons.update,
-                title: 'Custom Rules',
-                value: '${appState.customRules.length} Rules',
-                subtitle: 'Local & synced',
+                title: 'Last Filter Update',
+                value: appState.filterLists.isNotEmpty
+                    ? 'v${appState.filterLists.first.version}'
+                    : 'Unavailable',
+                subtitle: '${appState.customRules.length} custom rules',
               ),
             ),
           ],

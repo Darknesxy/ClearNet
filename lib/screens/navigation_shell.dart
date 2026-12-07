@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import '../state/app_state.dart';
+import 'account/account_screen.dart';
 import 'dashboard/dashboard_screen.dart';
 import 'placeholder_screen.dart';
+import 'settings/settings_screen.dart';
 import 'subscription/subscription_screen.dart';
 
 class NavigationShell extends StatelessWidget {
@@ -98,17 +100,9 @@ class NavigationShell extends StatelessWidget {
       case 5:
         return const SubscriptionScreen();
       case 6:
-        return const PlaceholderScreen(
-          title: 'Account',
-          description: 'Manage your AdShield account and entitlements (Phase 4).',
-          icon: Icons.person_outline,
-        );
+        return AccountScreen(appState: appState);
       case 7:
-        return const PlaceholderScreen(
-          title: 'Privacy Settings',
-          description: 'Review local-only processing and privacy controls.',
-          icon: Icons.privacy_tip_outlined,
-        );
+        return SettingsScreen(appState: appState);
       case 8:
       default:
         return const PlaceholderScreen(

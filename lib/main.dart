@@ -18,6 +18,12 @@ class _AdShieldAppState extends State<AdShieldApp> {
   final AppState _appState = AppState();
 
   @override
+  void initState() {
+    super.initState();
+    _appState.restoreSession();
+  }
+
+  @override
   void dispose() {
     _appState.dispose();
     super.dispose();

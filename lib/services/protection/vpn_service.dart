@@ -58,30 +58,6 @@ class VpnService {
     }
   }
 
-  Future<List<InstalledAppInfo>> getInstalledApps() async {
-    try {
-      final raw = await _methodChannel.invokeMethod<List<dynamic>>('getInstalledApps');
-      if (raw == null) return [];
-      return raw
-          .map((e) => InstalledAppInfo.fromMap(Map<Object?, Object?>.from(e as Map)))
-          .toList();
-    } on MissingPluginException {
-      return [];
-    }
-  }
-
-  Future<bool> setBypassedApps(List<String> packages) async {
-    try {
-      final result = await _methodChannel.invokeMethod<bool>(
-        'setBypassedApps',
-        {'packages': packages},
-      );
-      return result ?? false;
-    } on MissingPluginException {
-      return true;
-    }
-  }
-
   Future<bool> updateFilterRules({
     required List<String> allowlist,
     required List<String> blocklist,

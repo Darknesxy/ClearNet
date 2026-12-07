@@ -7,6 +7,7 @@ import '../services/api/auth_api_service.dart';
 import '../services/api/filter_api_service.dart';
 import '../services/api/settings_api_service.dart';
 import '../services/api/token_storage.dart';
+import '../services/api/usage_api_service.dart';
 import '../services/protection/vpn_service.dart';
 
 enum ProtectionStatus { disconnected, connecting, connected, paused }
@@ -18,6 +19,7 @@ class AppState extends ChangeNotifier {
   late final AuthApiService _authApi;
   late final SettingsApiService _settingsApi;
   late final FilterApiService _filterApi;
+  late final UsageApiService _usageApi;
   StreamSubscription<VpnStatsEvent>? _vpnSub;
 
   ThemeMode _themeMode = ThemeMode.dark;
@@ -39,6 +41,10 @@ class AppState extends ChangeNotifier {
   bool _isFiltersLoading = false;
   String? _filtersError;
 
+  UsageTodayData _usage = const UsageTodayData();
+  bool _isUsageLoading = false;
+  String? _usageError;
+
   AppState({
     VpnService? vpnService,
     TokenStorage? tokenStorage,
@@ -55,6 +61,7 @@ class AppState extends ChangeNotifier {
     _authApi = authApi ?? AuthApiService(client: _apiClient, tokenStorage: _tokenStorage);
     _settingsApi = settingsApi ?? SettingsApiService(client: _apiClient);
     _filterApi = FilterApiService(client: _apiClient);
+    _usageApi = UsageApiService(client: _apiClient);
 
     _vpnSub = _vpnService.events.listen(
       (event) {
@@ -87,6 +94,9 @@ class AppState extends ChangeNotifier {
   List<CustomRuleItem> get customRules => List.unmodifiable(_customRules);
   bool get isFiltersLoading => _isFiltersLoading;
   String? get filtersError => _filtersError;
+  UsageTodayData get usage => _usage;
+  bool get isUsageLoading => _isUsageLoading;
+  String? get usageError => _usageError;
 
   bool get isProtected => _protectionStatus == ProtectionStatus.connected;
 
@@ -104,6 +114,8 @@ class AppState extends ChangeNotifier {
     _filterLists = [];
     _customRules = [];
     _filtersError = null;
+    _usage = const UsageTodayData();
+    _usageError = null;
   }
 
   Future<void> restoreSession() async {
@@ -245,6 +257,22 @@ class AppState extends ChangeNotifier {
       _settingsError = e.message;
     } finally {
       _isSettingsLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> loadUsage() async {
+    if (!isAuthenticated) return;
+    _isUsageLoading = true;
+    _usageError = null;
+    notifyListeners();
+
+    try {
+      _usage = await _usageApi.getTodayUsage();
+    } on ApiException catch (e) {
+      _usageError = e.message;
+    } finally {
+      _isUsageLoading = false;
       notifyListeners();
     }
   }

@@ -6,6 +6,7 @@ import 'filters/filter_lists_screen.dart';
 import 'placeholder_screen.dart';
 import 'protection/custom_rules_screen.dart';
 import 'settings/settings_screen.dart';
+import 'statistics/statistics_screen.dart';
 import 'subscription/subscription_screen.dart';
 
 class NavigationShell extends StatelessWidget {
@@ -86,11 +87,7 @@ class NavigationShell extends StatelessWidget {
       case 3:
         return FilterListsScreen(appState: appState);
       case 4:
-        return const PlaceholderScreen(
-          title: 'Usage Statistics',
-          description: 'View daily advanced-filtering allowance and local stats.',
-          icon: Icons.bar_chart_outlined,
-        );
+        return StatisticsScreen(appState: appState);
       case 5:
         return const SubscriptionScreen();
       case 6:

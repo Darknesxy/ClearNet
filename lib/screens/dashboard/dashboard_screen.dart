@@ -88,8 +88,10 @@ class DashboardScreen extends StatelessWidget {
               child: _InfoCard(
                 icon: Icons.workspace_premium_outlined,
                 title: 'Current Plan',
-                value: 'Free Plan',
-                subtitle: 'Basic DNS filtering',
+                value: appState.currentUser?.isPremium == true ? 'Premium' : 'Free Plan',
+                subtitle: appState.isAuthenticated
+                    ? (appState.currentUser?.planId ?? 'free')
+                    : 'Not signed in',
               ),
             ),
             const SizedBox(width: 12),
@@ -97,8 +99,12 @@ class DashboardScreen extends StatelessWidget {
               child: _InfoCard(
                 icon: Icons.data_usage,
                 title: 'Daily Allowance',
-                value: '0 / 100 ops',
-                subtitle: 'Resets daily',
+                value: appState.isAuthenticated
+                    ? '${appState.usage.used} / ${appState.usage.limit} ops'
+                    : 'Sign in',
+                subtitle: appState.isAuthenticated
+                    ? '${appState.usage.remaining} remaining'
+                    : 'Basic DNS active',
               ),
             ),
           ],
@@ -136,17 +142,17 @@ class DashboardScreen extends StatelessWidget {
               child: _InfoCard(
                 icon: Icons.filter_list,
                 title: 'Active Lists',
-                value: '0 Lists',
-                subtitle: 'Configured in Phase 2',
+                value: '${appState.filterLists.where((f) => f.accessible).length} Lists',
+                subtitle: appState.isAuthenticated ? 'Synced with backend' : 'Local baseline',
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: _InfoCard(
                 icon: Icons.update,
-                title: 'Last Update',
-                value: 'Not synced',
-                subtitle: 'Standard cadence',
+                title: 'Custom Rules',
+                value: '${appState.customRules.length} Rules',
+                subtitle: 'Local & synced',
               ),
             ),
           ],

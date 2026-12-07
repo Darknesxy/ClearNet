@@ -29,6 +29,9 @@ class ClearNetVpnService : VpnService() {
         val filterListManager = FilterListManager(ruleEngine)
 
         @Volatile
+        var bypassedPackages: Set<String> = emptySet()
+
+        @Volatile
         var isRunning: Boolean = false
             private set
 
@@ -74,6 +77,15 @@ class ClearNetVpnService : VpnService() {
 
         try {
             builder.addDisallowedApplication(packageName)
+            for (pkg in bypassedPackages) {
+                if (pkg != packageName) {
+                    try {
+                        builder.addDisallowedApplication(pkg)
+                    } catch (_: Exception) {
+                        // Package may have been uninstalled
+                    }
+                }
+            }
         } catch (_: Exception) {
             // Ignore if not applicable
         }

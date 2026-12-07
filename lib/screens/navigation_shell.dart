@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../state/app_state.dart';
 import 'account/account_screen.dart';
+import 'applications/app_management_screen.dart';
 import 'dashboard/dashboard_screen.dart';
 import 'filters/filter_lists_screen.dart';
 import 'placeholder_screen.dart';
@@ -79,11 +80,7 @@ class NavigationShell extends StatelessWidget {
       case 1:
         return CustomRulesScreen(appState: appState);
       case 2:
-        return const PlaceholderScreen(
-          title: 'App Management',
-          description: 'Select apps to bypass or filter through AdShield (Phase 2).',
-          icon: Icons.apps_outlined,
-        );
+        return AppManagementScreen(vpnService: appState.vpnService);
       case 3:
         return FilterListsScreen(appState: appState);
       case 4:

@@ -77,6 +77,7 @@ class AppState extends ChangeNotifier {
   }
 
   ThemeMode get themeMode => _themeMode;
+  VpnService get vpnService => _vpnService;
   ProtectionStatus get protectionStatus => _protectionStatus;
   int get selectedNavIndex => _selectedNavIndex;
   int get dnsQueries => _dnsQueries;

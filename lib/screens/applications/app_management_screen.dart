@@ -133,7 +133,9 @@ class _AppManagementScreenState extends State<AppManagementScreen> {
                   )
                 : const Icon(Icons.android),
             title: Text(app.appName),
-            subtitle: Text(app.packageName),
+            subtitle: Text(
+              '${app.packageName} • ${isProtected ? 'Protected' : 'Bypassed (Excluded from VPN)'}',
+            ),
             value: isProtected,
             onChanged: (val) => _toggleApp(app.packageName, val),
           ),

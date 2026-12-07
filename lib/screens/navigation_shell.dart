@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import '../state/app_state.dart';
 import 'account/account_screen.dart';
 import 'dashboard/dashboard_screen.dart';
+import 'filters/filter_lists_screen.dart';
 import 'placeholder_screen.dart';
+import 'protection/custom_rules_screen.dart';
 import 'settings/settings_screen.dart';
 import 'subscription/subscription_screen.dart';
 
@@ -74,11 +76,7 @@ class NavigationShell extends StatelessWidget {
       case 0:
         return DashboardScreen(appState: appState);
       case 1:
-        return const PlaceholderScreen(
-          title: 'Protection Settings',
-          description: 'Configure DNS upstream, custom rules, and pause options (Phase 2).',
-          icon: Icons.security_outlined,
-        );
+        return CustomRulesScreen(appState: appState);
       case 2:
         return const PlaceholderScreen(
           title: 'App Management',
@@ -86,11 +84,7 @@ class NavigationShell extends StatelessWidget {
           icon: Icons.apps_outlined,
         );
       case 3:
-        return const PlaceholderScreen(
-          title: 'Filter Lists',
-          description: 'Manage ad and tracker filter lists (Phase 2).',
-          icon: Icons.filter_list_outlined,
-        );
+        return FilterListsScreen(appState: appState);
       case 4:
         return const PlaceholderScreen(
           title: 'Usage Statistics',

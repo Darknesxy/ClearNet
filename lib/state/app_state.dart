@@ -4,6 +4,7 @@ import '../models/user_profile.dart';
 import '../services/api/api_client.dart';
 import '../services/api/api_exception.dart';
 import '../services/api/auth_api_service.dart';
+import '../services/api/filter_api_service.dart';
 import '../services/api/settings_api_service.dart';
 import '../services/api/token_storage.dart';
 import '../services/protection/vpn_service.dart';
@@ -16,6 +17,7 @@ class AppState extends ChangeNotifier {
   late final ApiClient _apiClient;
   late final AuthApiService _authApi;
   late final SettingsApiService _settingsApi;
+  late final FilterApiService _filterApi;
   StreamSubscription<VpnStatsEvent>? _vpnSub;
 
   ThemeMode _themeMode = ThemeMode.dark;
@@ -32,6 +34,11 @@ class AppState extends ChangeNotifier {
   String? _authError;
   String? _settingsError;
 
+  List<FilterListItem> _filterLists = [];
+  List<CustomRuleItem> _customRules = [];
+  bool _isFiltersLoading = false;
+  String? _filtersError;
+
   AppState({
     VpnService? vpnService,
     TokenStorage? tokenStorage,
@@ -47,6 +54,7 @@ class AppState extends ChangeNotifier {
         );
     _authApi = authApi ?? AuthApiService(client: _apiClient, tokenStorage: _tokenStorage);
     _settingsApi = settingsApi ?? SettingsApiService(client: _apiClient);
+    _filterApi = FilterApiService(client: _apiClient);
 
     _vpnSub = _vpnService.events.listen(
       (event) {
@@ -75,6 +83,10 @@ class AppState extends ChangeNotifier {
   bool get isSettingsLoading => _isSettingsLoading;
   String? get authError => _authError;
   String? get settingsError => _settingsError;
+  List<FilterListItem> get filterLists => List.unmodifiable(_filterLists);
+  List<CustomRuleItem> get customRules => List.unmodifiable(_customRules);
+  bool get isFiltersLoading => _isFiltersLoading;
+  String? get filtersError => _filtersError;
 
   bool get isProtected => _protectionStatus == ProtectionStatus.connected;
 
@@ -89,6 +101,9 @@ class AppState extends ChangeNotifier {
     _dnsUpstream = '1.1.1.1';
     _autoStart = false;
     _settingsError = null;
+    _filterLists = [];
+    _customRules = [];
+    _filtersError = null;
   }
 
   Future<void> restoreSession() async {
@@ -232,6 +247,93 @@ class AppState extends ChangeNotifier {
       _isSettingsLoading = false;
       notifyListeners();
     }
+  }
+
+  Future<void> loadFiltersAndRules() async {
+    if (!isAuthenticated) return;
+    _isFiltersLoading = true;
+    _filtersError = null;
+    notifyListeners();
+
+    try {
+      final results = await Future.wait([
+        _filterApi.getFilters(),
+        _filterApi.getRules(),
+      ]);
+      _filterLists = results[0] as List<FilterListItem>;
+      _customRules = results[1] as List<CustomRuleItem>;
+      await _syncRulesToNativeEngine();
+    } on ApiException catch (e) {
+      _filtersError = e.message;
+    } finally {
+      _isFiltersLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> addCustomRule({
+    required String rawDomain,
+    required String ruleType,
+  }) async {
+    final normalized = FilterApiService.normalizeDomain(rawDomain);
+    if (normalized == null) {
+      _filtersError = 'Invalid domain name';
+      notifyListeners();
+      return false;
+    }
+    _isFiltersLoading = true;
+    _filtersError = null;
+    notifyListeners();
+
+    try {
+      final rule = await _filterApi.addRule(domain: normalized, ruleType: ruleType);
+      _customRules = [
+        rule,
+        ..._customRules.where((r) => r.domain != rule.domain),
+      ];
+      await _syncRulesToNativeEngine();
+      return true;
+    } on ApiException catch (e) {
+      _filtersError = e.message;
+      return false;
+    } finally {
+      _isFiltersLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> deleteCustomRule(String id) async {
+    _isFiltersLoading = true;
+    _filtersError = null;
+    notifyListeners();
+
+    try {
+      await _filterApi.deleteRule(id);
+      _customRules = _customRules.where((r) => r.id != id).toList();
+      await _syncRulesToNativeEngine();
+      return true;
+    } on ApiException catch (e) {
+      _filtersError = e.message;
+      return false;
+    } finally {
+      _isFiltersLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _syncRulesToNativeEngine() async {
+    final allowlist = _customRules
+        .where((r) => r.ruleType == 'allow')
+        .map((r) => r.domain)
+        .toList();
+    final blocklist = _customRules
+        .where((r) => r.ruleType == 'block')
+        .map((r) => r.domain)
+        .toList();
+    await _vpnService.updateFilterRules(
+      allowlist: allowlist,
+      blocklist: blocklist,
+    );
   }
 
   void _applySettings(UserSettingsData data) {
